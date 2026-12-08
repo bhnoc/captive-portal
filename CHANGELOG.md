@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Document the NeverSSL manual redirect check and the older ChromeOS and optional NetworkManager probe URLs.
 - Document fresh installs, upgrades, and current captive-portal probe domains. Handle modern Windows NCSI probes and the NetworkManager paths used by Ubuntu, Debian, and Arch Linux.
 - Show a Black Hat NOC security notice for potentially harmful activity associated with the device, with instructions to visit the NOC for an in-person review.
 - Apply the BHNOC dark theme, local Archivo fonts, and white Black Hat masthead logo to the notice and acknowledgment form.
