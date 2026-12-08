@@ -62,7 +62,7 @@ function renderPortalPage(message, logo, logoAlt) {
   }
 
   const src = `/imgs/${encodeURIComponent(logo)}`;
-  return html.replace(/<title>[^<]*<\/title>/, '<title>Guest Wi-Fi</title>').replace(
+  return html.replace(/<title>[^<]*<\/title>/, '<title>Network security notice</title>').replace(
     /<!-- PORTAL_LOGO_START -->[\s\S]*?<!-- PORTAL_LOGO_END -->/,
     () => `<img src="${src}" alt="${escapeHtml(logoAlt)}" class="masthead-logo" />`
   );
@@ -236,8 +236,9 @@ if (MONGO_URI) {
   });
 }
 
-// Serve static files from imgs directory
+// Serve presentation assets from the portal origin before guests have internet access.
 app.use('/imgs', express.static(IMAGE_DIR));
+app.use('/portal-assets', express.static(path.join(__dirname, 'portal-assets')));
 
 // Serve FingerprintJS library from node_modules
 app.get('/fpjs/v4.min.js', (req, res) => {
@@ -277,85 +278,62 @@ app.get(PORTAL_PATH, (req, res) => {
   });
 });
 
-// Root redirect
+function respondToProbe(req, res, onAcknowledged) {
+  noStore(res);
+  if (!ACCEPTED.has(req.ip)) return res.redirect(302, portalUrlFromHost(req.headers.host));
+  return onAcknowledged(res);
+}
+
+const appleProbeSuccess = (res) =>
+  res.status(200).send('<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>');
+const emptyProbeSuccess = (res) => res.status(204).end();
+const networkManagerProbeSuccess = (res) =>
+  res.set('X-NetworkManager-Status', 'online').status(204).end();
+
+// Ubuntu's NetworkManager probe uses the root path on its own hostname.
 app.get('/', (req, res) => {
+  if (req.hostname?.toLowerCase() === 'connectivity-check.ubuntu.com') {
+    return respondToProbe(req, res, networkManagerProbeSuccess);
+  }
   noStore(res).redirect(302, PORTAL_PATH);
 });
 
-// Apple-specific captive portal detection
-// iOS/macOS expects specific HTML response with "Success"
 app.get('/hotspot-detect.html', (req, res) => {
-  if (ACCEPTED.has(req.ip)) {
-    // Client has accepted - return Apple's expected success page
-    const successHTML = '<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>';
-    noStore(res).status(200).send(successHTML);
-  } else {
-    // Client hasn't accepted - redirect to portal
-    noStore(res).redirect(302, portalUrlFromHost(req.headers.host));
-  }
+  return respondToProbe(req, res, appleProbeSuccess);
 });
 
-// Android/iOS/Linux connectivity check handlers
-// These endpoints are probed by mobile devices and Linux to detect captive portals
-const connectivityCheckPaths = [
-  // Android
-  '/generate_204',
-  '/gen_204',
-  // Windows
-  '/ncsi.txt',
-  '/success.txt',
-  // Linux NetworkManager (Ubuntu, Debian, Fedora)
-  '/connectivity-check',
-  '/connectivity-check.html',
-  '/check_network_status.txt',
-  '/static/hotspot.txt'
-];
-
-app.get(connectivityCheckPaths, (req, res) => {
-  if (ACCEPTED.has(req.ip)) {
-    // Client has accepted - return success response
-    noStore(res).status(204).send('');
-  } else {
-    // Client hasn't accepted - redirect to portal
-    // Use 302 redirect for Android compatibility
-    noStore(res).redirect(302, portalUrlFromHost(req.headers.host));
-  }
+app.get(['/connecttest.txt', '/ncsi.txt'], (req, res) => {
+  const body = req.path.toLowerCase().startsWith('/ncsi.txt') ? 'Microsoft NCSI' : 'Microsoft Connect Test';
+  return respondToProbe(req, res, (response) => response.type('text/plain').status(200).send(body));
 });
 
-// Catch-all for any domain's connectivity check
-// This handles requests to connectivitycheck.gstatic.com, clients3.google.com, 
-// connectivity-check.ubuntu.com, fedoraproject.org, captive.apple.com, etc.
+app.get(['/generate_204', '/gen_204', '/success.txt'], (req, res) => {
+  return respondToProbe(req, res, emptyProbeSuccess);
+});
+
+app.get([
+  '/connectivity-check', '/connectivity-check.html', '/check_network_status.txt',
+  '/static/hotspot.txt', '/nm', '/nm-check.txt'
+], (req, res) => {
+  return respondToProbe(req, res, networkManagerProbeSuccess);
+});
+
+// Keep support for probe paths with existing prefixes and suffixes.
 app.use((req, res, next) => {
-  const path = req.path;
-  
-  // Apple hotspot-detect needs special handling
-  if (path === '/hotspot-detect.html' || path.includes('hotspot-detect')) {
-    if (ACCEPTED.has(req.ip)) {
-      const successHTML = '<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>';
-      return noStore(res).status(200).send(successHTML);
-    } else {
-      return noStore(res).redirect(302, portalUrlFromHost(req.headers.host));
-    }
+  const probePath = req.path;
+  if (probePath.includes('hotspot-detect')) {
+    return respondToProbe(req, res, appleProbeSuccess);
   }
-  
-  // Other connectivity check probes
-  if (path.includes('generate_204') || path.includes('gen_204') || 
-      path === '/ncsi.txt' || path === '/success.txt' || 
-      path.includes('connectivity-check') ||
-      path === '/check_network_status.txt' ||
-      path.includes('/static/hotspot')) {
-    
-    if (ACCEPTED.has(req.ip)) {
-      return noStore(res).status(204).send('');
-    } else {
-      return noStore(res).redirect(302, portalUrlFromHost(req.headers.host));
-    }
+  if (probePath.includes('generate_204') || probePath.includes('gen_204')) {
+    return respondToProbe(req, res, emptyProbeSuccess);
   }
-  
+  if (probePath.includes('connectivity-check') || probePath.includes('/static/hotspot')) {
+    return respondToProbe(req, res, networkManagerProbeSuccess);
+  }
   next();
 });
 
-// Accept terms endpoint
+// Record acknowledgment at the existing acceptance endpoint.
 app.post(ACCEPT_PATH, (req, res) => {
   const visitorId = req.body?.visitorId;
   const fingerprint = typeof visitorId === 'string' && visitorId ? visitorId : null;

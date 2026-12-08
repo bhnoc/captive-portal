@@ -1,0 +1,240 @@
+:root {
+  color-scheme: dark;
+  --portal-width: 36rem;
+  --tap-size: 2.75rem;
+}
+
+/* Older captive browser windows can render the same roles using sRGB. */
+@supports not (color: oklch(0.5 0 0)) {
+  .dark {
+    --background: #0a0a0a;
+    --foreground: #fafafa;
+    --card: #171717;
+    --card-foreground: #fafafa;
+    --primary: #fff;
+    --primary-foreground: #0a0a0a;
+    --secondary: #262626;
+    --muted-foreground: #a3a3a3;
+    --border: rgba(255, 255, 255, 0.1);
+    --input: rgba(255, 255, 255, 0.15);
+    --ring: #42e3b0;
+    --signal-teal: #42e3b0;
+    --active-surface: #18302a;
+    --active-foreground: #baf0dd;
+    --active-border: #418a75;
+    --destructive: #ff7779;
+    --selection: var(--ring);
+    --selection-foreground: var(--primary-foreground);
+  }
+}
+
+@supports not (color: color-mix(in oklab, black, white)) {
+  .dark {
+    --wash-critical: rgba(255, 80, 80, 0.15);
+    --focus-ring: 0 0 0 3px rgba(66, 227, 176, 0.5);
+  }
+}
+
+body {
+  overflow-wrap: anywhere;
+  caret-color: var(--ring);
+}
+
+:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.masthead {
+  border-block-end: var(--border-card);
+  background: var(--bh-black);
+}
+
+.masthead-inner {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--topbar-h);
+  max-inline-size: calc(var(--portal-width) + var(--spacing-8));
+  margin-inline: auto;
+  padding: var(--spacing-3) var(--spacing-4);
+}
+
+.masthead-logo {
+  display: block;
+  inline-size: auto;
+  block-size: var(--spacing-10);
+  max-inline-size: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.card {
+  inline-size: min(calc(100% - var(--spacing-8)), var(--portal-width));
+  margin: var(--spacing-16) auto var(--spacing-8);
+  padding: var(--spacing-8);
+  border: var(--border-card);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  color: var(--card-foreground);
+}
+
+.portal-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--spacing-4);
+  margin-block-end: var(--spacing-4);
+}
+
+.notice-icon {
+  display: grid;
+  place-items: center;
+  inline-size: var(--spacing-12);
+  block-size: var(--spacing-12);
+  border: var(--border-inset);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
+}
+
+h1 {
+  margin: 0;
+  font: var(--font-weight-normal) var(--text-3xl)/var(--leading-tight) var(--font-display);
+  letter-spacing: var(--tracking-hero);
+}
+
+.notice {
+  font: var(--type-body-lg);
+}
+
+.notice p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.portal-message {
+  white-space: pre-wrap;
+}
+
+.next-step {
+  margin-block-start: var(--spacing-4);
+  padding: var(--spacing-4);
+  border: var(--border-inset);
+  border-radius: var(--radius-md);
+  background: var(--surface-page);
+}
+
+.next-step h2 {
+  margin: 0 0 var(--spacing-2);
+  font: var(--type-h2);
+}
+
+.accept-form {
+  display: grid;
+  gap: var(--spacing-3);
+  margin-block-start: var(--spacing-4);
+  padding-block-start: var(--spacing-4);
+  border-block-start: var(--border-inset);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-block-size: var(--tap-size);
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-control);
+  border-radius: var(--radius-md);
+  background: var(--surface-page);
+  font: var(--type-body);
+  cursor: pointer;
+}
+
+.check:has(input:checked) {
+  border-color: var(--active-border);
+  background: var(--active-surface);
+  color: var(--active-foreground);
+}
+
+.check:has(input:disabled) {
+  cursor: wait;
+}
+
+.check input {
+  flex: none;
+  inline-size: var(--spacing-4);
+  block-size: var(--spacing-4);
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.accept-form button {
+  min-block-size: var(--tap-size);
+  padding: var(--spacing-2) var(--spacing-4);
+  border: var(--bw-hair) solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: var(--font-weight-semibold) var(--text-sm)/var(--leading-snug) var(--font-sans);
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+.accept-form button:disabled {
+  border-color: var(--input);
+  background: var(--secondary);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.accept-form button[aria-busy="true"] {
+  cursor: wait;
+}
+
+@media (hover: hover) {
+  .accept-form button:enabled:hover {
+    background: var(--foreground);
+    background: color-mix(in oklab, var(--primary) 90%, var(--card));
+  }
+}
+
+.accept-form button:active:enabled {
+  opacity: 0.85;
+}
+
+.accept-error {
+  margin: 0;
+  padding: var(--spacing-3);
+  border-radius: var(--radius-md);
+  background: var(--wash-critical);
+  color: var(--destructive);
+}
+
+@media (max-width: 36rem) {
+  .card {
+    margin-block-start: var(--spacing-6);
+    padding: var(--pad-card);
+  }
+
+  h1 {
+    font-size: var(--text-xl);
+  }
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+
+  .check,
+  .accept-form button {
+    border-color: ButtonText;
+  }
+
+  .accept-form button:disabled {
+    border-color: GrayText;
+  }
+
+  .accept-error {
+    border: 1px solid CanvasText;
+  }
+}

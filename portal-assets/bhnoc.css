@@ -1,0 +1,416 @@
+/* BHNOC UI kit from Documents/bhnoc-ui-kit.
+   The styles.css imports are consolidated in source order for the captive portal.
+   The fonts.css CDN import is replaced by local faces. See docs/deployment.md. */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/archivo-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/archivo-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/archivo-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Archivo Black";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/archivo-black-latin-400-normal.woff2") format("woff2");
+}
+
+/* tokens/fonts.css */
+/* Typefaces. Archivo carries the UI voice, Archivo Black is the display cut,
+   JetBrains Mono is the machine register. Deliberately not Inter, Geist or
+   Space Grotesk: those faces are on every generated dashboard.
+   Archivo Black ships one weight (400) and is already heavier than Archivo 700,
+   so display type never asks for a weight the family does not serve.
+   NOTE: the Black Hat wordmark is a custom rounded-geometric face with no
+   webfont equivalent. Always use the supplied logo artwork, never re-type it. */
+
+:root{
+  --font-sans:"Archivo",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --font-display:"Archivo Black","Archivo",ui-sans-serif,system-ui,sans-serif;
+}
+
+/* tokens/shadcn-theme.css */
+/* ---------------------------------------------------------------------------
+   shadcn/ui token contract (new-york / Tailwind v4), Black Hat NOC values.
+   Names and structure are shadcn's verbatim so any shadcn component, block or
+   registry item drops in unchanged. Deviations from stock shadcn are marked BH.
+   Light lives on :root, dark on .dark — put class="dark" on <html> for the
+   console and the wall (both ship dark).
+   --------------------------------------------------------------------------- */
+:root{
+  --radius:0.625rem;
+
+  --background:oklch(1 0 0);
+  --foreground:oklch(0 0 0);
+  --card:oklch(1 0 0);
+  --card-foreground:oklch(0 0 0);
+  --popover:oklch(1 0 0);
+  --popover-foreground:oklch(0 0 0);
+  --primary:oklch(0 0 0);                  /* BH: pure black — the brand ink */
+  --primary-foreground:oklch(1 0 0);
+  --secondary:oklch(0.97 0 0);
+  --secondary-foreground:oklch(0.205 0 0);
+  --muted:oklch(0.97 0 0);
+  --muted-foreground:oklch(0.556 0 0);
+  --accent:oklch(0.97 0 0);
+  --accent-foreground:oklch(0.205 0 0);
+  --destructive:oklch(0.577 0.245 27.325);
+  --destructive-foreground:oklch(1 0 0);
+  --border:oklch(0.922 0 0);
+  --input:oklch(0.922 0 0);
+  --ring:oklch(0.62 0.14 168);             /* BH: signal teal focus ring */
+  --chart-1:oklch(0.62 0.14 168);          /* BH: signal palette drives charts */
+  --chart-2:oklch(0.58 0.22 25);
+  --chart-3:oklch(0.72 0.15 78);
+  --chart-4:oklch(0.62 0.13 233);
+  --chart-5:oklch(0.58 0.16 285);
+  --sidebar:oklch(0.985 0 0);
+  --sidebar-foreground:oklch(0 0 0);
+  --sidebar-primary:oklch(0.205 0 0);
+  --sidebar-primary-foreground:oklch(0.985 0 0);
+  --sidebar-accent:oklch(0.97 0 0);
+  --sidebar-accent-foreground:oklch(0.205 0 0);
+  --sidebar-border:oklch(0.922 0 0);
+  --sidebar-ring:oklch(0.62 0.14 168);
+  --surface:oklch(0.98 0 0);
+  --surface-foreground:var(--foreground);
+  --code:var(--surface);
+  --code-foreground:var(--surface-foreground);
+  --selection:oklch(0 0 0);
+  --selection-foreground:oklch(1 0 0);
+}
+
+/* Dark is the working theme: the console, the wall, every screen on the show floor. */
+.dark{
+  --background:oklch(0.145 0 0);
+  --foreground:oklch(0.985 0 0);
+  --card:oklch(0.205 0 0);
+  --card-foreground:oklch(0.985 0 0);
+  --popover:oklch(0.205 0 0);
+  --popover-foreground:oklch(0.985 0 0);
+  --primary:oklch(1 0 0);                  /* BH: white on black, per the lockup */
+  --primary-foreground:oklch(0.145 0 0);
+  --secondary:oklch(0.269 0 0);
+  --secondary-foreground:oklch(0.985 0 0);
+  --muted:oklch(0.269 0 0);
+  --muted-foreground:oklch(0.708 0 0);
+  --accent:oklch(0.371 0 0);
+  --accent-foreground:oklch(0.985 0 0);
+  --destructive:oklch(0.704 0.191 22.216);
+  --destructive-foreground:oklch(0.145 0 0);
+  --border:oklch(1 0 0 / 10%);
+  --input:oklch(1 0 0 / 15%);
+  --ring:oklch(0.82 0.16 168);             /* BH: signal teal */
+  --chart-1:oklch(0.82 0.16 168);
+  --chart-2:oklch(0.65 0.23 24);
+  --chart-3:oklch(0.81 0.16 78);
+  --chart-4:oklch(0.78 0.13 233);
+  --chart-5:oklch(0.72 0.15 285);
+  --sidebar:oklch(0.175 0 0);
+  --sidebar-foreground:oklch(0.985 0 0);
+  --sidebar-primary:oklch(0.82 0.16 168);
+  --sidebar-primary-foreground:oklch(0.145 0 0);
+  --sidebar-accent:oklch(0.269 0 0);
+  --sidebar-accent-foreground:oklch(0.985 0 0);
+  --sidebar-border:oklch(1 0 0 / 10%);
+  --sidebar-ring:oklch(0.82 0.16 168);
+  --surface:oklch(0.2 0 0);
+  --surface-foreground:oklch(0.708 0 0);
+  --code:var(--surface);
+  --code-foreground:var(--surface-foreground);
+  --selection:oklch(0.82 0.16 168);
+  --selection-foreground:oklch(0.145 0 0);
+}
+
+/* tokens/noc-signal.css */
+/* ---------------------------------------------------------------------------
+   NOC extension layer: everything a security operations surface needs that the
+   shadcn contract doesn't name — severity, health, category hues, and the
+   translucent washes used behind rows and chips. Dark signals match the
+   chart hues, while light signals are composed as ink for pale surfaces.
+   --------------------------------------------------------------------------- */
+:root{
+  --signal-teal:oklch(0.45 0.095 168);
+  --signal-red:oklch(0.48 0.18 24);
+  --signal-orange:oklch(0.47 0.125 42);
+  --signal-amber:oklch(0.46 0.095 78);
+  --signal-cyan:oklch(0.44 0.105 233);
+  --signal-violet:oklch(0.48 0.15 285);
+
+  --active-surface:oklch(0.95 0.027 167);
+  --active-foreground:oklch(0.34 0.07 168);
+  --active-border:oklch(0.49 0.098 169);
+
+  /* Brand constants: the lockup remains black or white. */
+  --bh-black:#000000;
+  --bh-white:#ffffff;
+  --bh-ink:#231f20;
+}
+
+.dark{
+  --signal-teal:oklch(0.82 0.16 168);      /* healthy · live · focus */
+  --signal-red:oklch(0.65 0.23 24);        /* critical */
+  --signal-orange:oklch(0.72 0.19 42);     /* high */
+  --signal-amber:oklch(0.81 0.16 78);      /* warning · degraded */
+  --signal-cyan:oklch(0.78 0.13 233);      /* informational · wired */
+  --signal-violet:oklch(0.72 0.15 285);    /* wireless · RF */
+
+  --active-surface:oklch(0.285 0.036 170);
+  --active-foreground:oklch(0.90 0.054 170);
+  --active-border:oklch(0.60 0.097 169);
+}
+
+:root,.dark{
+  /* Severity ladder — fixed vocabulary, do not extend. */
+  --status-critical:var(--signal-red);
+  --status-high:var(--signal-orange);
+  --status-medium:var(--signal-amber);
+  --status-low:var(--signal-cyan);
+  --status-ok:var(--signal-teal);
+  --status-idle:oklch(0.52 0 0);
+
+  /* Washes: ~14% tints for row backgrounds and chips. Solid hue is for the
+     8px dot, the 3px status edge, the sparkline stroke and the metric numeral. */
+  --wash-critical:color-mix(in oklab,var(--signal-red) 15%,transparent);
+  --wash-high:color-mix(in oklab,var(--signal-orange) 15%,transparent);
+  --wash-medium:color-mix(in oklab,var(--signal-amber) 15%,transparent);
+  --wash-ok:color-mix(in oklab,var(--signal-teal) 14%,transparent);
+  --wash-info:color-mix(in oklab,var(--signal-cyan) 14%,transparent);
+  --wash-violet:color-mix(in oklab,var(--signal-violet) 15%,transparent);
+  --wash-neutral:color-mix(in oklab,var(--foreground) 7%,transparent);
+
+}
+
+/* tokens/aliases.css */
+/* ---------------------------------------------------------------------------
+   Product semantics for the NOC surfaces, expressed in terms of the shadcn
+   contract above. Use these in NOC screens; use the shadcn names inside
+   components so upstream shadcn code stays portable.
+   --------------------------------------------------------------------------- */
+:root{
+  --surface-page:var(--background);
+  --surface-card:var(--card);
+  --surface-chrome:var(--sidebar);
+  --surface-raised:var(--secondary);
+  --surface-overlay:color-mix(in oklab,var(--popover) 82%,transparent);
+  --surface-scrim:oklch(0 0 0 / 50%);
+
+  --text-hi:var(--foreground);
+  --text-body:color-mix(in oklab,var(--foreground) 88%,transparent);
+  --text-muted:var(--muted-foreground);
+  --text-faint:color-mix(in oklab,var(--muted-foreground) 78%,transparent);
+  --text-inverse:var(--primary-foreground);
+  --text-link:var(--signal-teal);
+
+  --line-hairline:color-mix(in oklab,var(--border) 60%,transparent);
+  --line-soft:var(--border);
+  --line-strong:var(--input);
+  --line-focus:var(--ring);
+}
+
+/* tokens/typography.css */
+:root{
+  /* Type scale. Steps that sit next to each other are at least 1.25 apart, so
+     secondary and tertiary text never read as one grey mass. */
+  --text-label:0.6875rem;  /* 11px — machine meta label, the readable floor */
+  --text-xs:0.75rem;       /* 12px — table cells, log lines, sub-values */
+  --text-sm:0.875rem;      /* 14px — shadcn control + console body */
+  --text-base:1rem;        /* 16px — dialog and prose body */
+  --text-lg:1.25rem;       /* 20px — dialog titles, panel headings */
+  --text-xl:1.5rem;        /* 24px */
+  --text-2xl:1.875rem;     /* 30px — screen titles */
+  --text-3xl:2.375rem;     /* 38px */
+  --text-4xl:3rem;         /* 48px — console hero metric */
+  --text-5xl:3.75rem;      /* 60px */
+  /* Wall ramp */
+  --text-wall-label:1.5rem;     /* 24px */
+  --text-wall-body:2rem;        /* 32px */
+  --text-wall-metric:5rem;      /* 80px */
+  --text-wall-hero:8.5rem;      /* 136px */
+
+  --font-weight-normal:400; /* @kind other */
+  --font-weight-medium:500; /* @kind other */
+  --font-weight-semibold:600; /* @kind other */
+  --font-weight-bold:700; /* @kind other */
+
+  --leading-none:1; /* @kind other */
+  --leading-tight:1.15; /* @kind other */
+  --leading-snug:1.3; /* @kind other */
+  --leading-normal:1.5; /* @kind other */
+  --leading-relaxed:1.625; /* @kind other */
+
+  --tracking-hero:-0.025em; /* @kind other */
+  --tracking-tight:-0.01em; /* @kind other */
+  --tracking-normal:0; /* @kind other */
+  --tracking-label:0.08em; /* @kind other */
+  --tracking-wide:0.14em; /* @kind other */
+
+  /* Composed roles */
+  --type-display:var(--font-weight-bold) var(--text-5xl)/var(--leading-none) var(--font-display);
+  --type-h1:var(--font-weight-bold) var(--text-2xl)/var(--leading-tight) var(--font-display);
+  --type-h2:var(--font-weight-semibold) var(--text-lg)/var(--leading-snug) var(--font-sans);
+  --type-h3:var(--font-weight-semibold) var(--text-base)/var(--leading-snug) var(--font-sans);
+  --type-body:var(--font-weight-normal) var(--text-sm)/var(--leading-normal) var(--font-sans);
+  --type-body-lg:var(--font-weight-normal) var(--text-base)/var(--leading-relaxed) var(--font-sans);
+  --type-ui:var(--font-weight-medium) var(--text-sm)/var(--leading-none) var(--font-sans);
+  --type-ui-sm:var(--font-weight-medium) var(--text-xs)/var(--leading-none) var(--font-sans);
+  --type-label:var(--font-weight-semibold) var(--text-label)/1.1 var(--font-mono);
+  --type-data:var(--font-weight-medium) var(--text-sm)/1.35 var(--font-mono);
+  --type-data-sm:var(--font-weight-normal) var(--text-xs)/1.4 var(--font-mono);
+}
+
+/* tokens/spacing.css */
+:root{
+  /* Tailwind spacing scale (0.25rem base) — shadcn paddings are multiples of it. */
+  --spacing:0.25rem;
+  --spacing-0-5:0.125rem;
+  --spacing-1:0.25rem;
+  --spacing-1-5:0.375rem;
+  --spacing-2:0.5rem;
+  --spacing-2-5:0.625rem;
+  --spacing-3:0.75rem;
+  --spacing-4:1rem;
+  --spacing-5:1.25rem;
+  --spacing-6:1.5rem;
+  --spacing-8:2rem;
+  --spacing-10:2.5rem;
+  --spacing-12:3rem;
+  --spacing-16:4rem;
+  --spacing-20:5rem;
+
+  /* shadcn control heights */
+  --control-h-xs:1.5rem;   /* 24px  — size="xs" */
+  --control-h-sm:2rem;     /* 32px  — size="sm" */
+  --control-h:2.25rem;     /* 36px  — size="default" */
+  --control-h-lg:2.5rem;   /* 40px  — size="lg" */
+
+  /* NOC layout constants (fixed shell) */
+  --gutter:var(--spacing-4);
+  --pad-card:var(--spacing-6);
+  --pad-card-tight:var(--spacing-4);
+  --pad-cell-x:var(--spacing-2);
+  --pad-cell-y:var(--spacing-2);
+  --row-h:2.25rem;         /* 36px dense table row */
+  --row-h-comfy:2.5rem;
+  --rail-w:3.5rem;         /* 56px icon rail */
+  --sidebar-w:15rem;       /* 240px, shadcn sidebar width */
+  --topbar-h:3.5rem;       /* 56px */
+  --statusbar-h:1.75rem;   /* 28px */
+  --content-max:90rem;
+}
+
+/* tokens/radius-borders.css */
+:root{
+  /* shadcn radius chain: everything derives from --radius (0.625rem = 10px). */
+  --radius-sm:calc(var(--radius) * 0.6);   /* 6px  — select items, inner chips */
+  --radius-md:calc(var(--radius) * 0.8);   /* 8px  — buttons, inputs, badges */
+  --radius-lg:var(--radius);               /* 10px — dialogs, popovers */
+  --radius-xl:calc(var(--radius) * 1.4);   /* 14px — cards */
+  --radius-2xl:calc(var(--radius) * 1.8);
+  --radius-full:9999px;
+
+  --bw-hair:1px;
+  --bw-emphasis:2px;
+  --bw-accent:3px;      /* left status edge on severity rows */
+
+  --border-card:var(--bw-hair) solid var(--border);
+  --border-inset:var(--bw-hair) solid var(--border);
+  --border-control:var(--bw-hair) solid var(--input);
+  /* shadcn focus: 3px ring at 50% + the ring colour on the border. */
+  --focus-ring:0 0 0 3px color-mix(in oklab,var(--ring) 50%,transparent);
+}
+
+/* tokens/elevation.css */
+:root{
+  /* Tailwind v4 shadow scale — what shadcn components use.
+     Rule of the system: an element gets a defined EDGE or a soft ELEVATION,
+     never both. Cards use a border and no shadow; floating layers use shadow
+     and no border. */
+  --shadow-2xs:0 1px rgb(0 0 0 / 0.05);
+  --shadow-xs:0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm:0 1px 3px 0 rgb(0 0 0 / 0.1),0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md:0 4px 6px -1px rgb(0 0 0 / 0.1),0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg:0 10px 15px -3px rgb(0 0 0 / 0.35),0 4px 6px -4px rgb(0 0 0 / 0.3);
+  --shadow-xl:0 20px 25px -5px rgb(0 0 0 / 0.4),0 8px 10px -6px rgb(0 0 0 / 0.3);
+  --shadow-2xl:0 25px 50px -12px rgb(0 0 0 / 0.5);
+  --inset-top:inset 0 1px 0 rgb(255 255 255 / 0.05);
+
+  /* ONE lighting effect in the whole system: an unacknowledged critical.
+     It stops the moment someone acknowledges. Nothing else glows. */
+  --glow-critical:0 0 0 1px color-mix(in oklab,var(--signal-red) 45%,transparent),0 0 16px color-mix(in oklab,var(--signal-red) 22%,transparent);
+
+  /* Protection scrims for text over maps, video and capture visualisations.
+     Gradients exist for legibility only, never as surface decoration. */
+  --scrim-bottom:linear-gradient(to top,color-mix(in oklab,var(--background) 94%,transparent) 0%,color-mix(in oklab,var(--background) 60%,transparent) 45%,transparent 100%); /* @kind other */
+  --scrim-top:linear-gradient(to bottom,color-mix(in oklab,var(--background) 92%,transparent) 0%,transparent 100%); /* @kind other */
+
+  --blur-overlay:saturate(120%) blur(14px); /* @kind other */
+}
+
+/* tokens/motion.css */
+:root{
+  --duration-instant:80ms; /* @kind other */
+  --duration-fast:120ms; /* @kind other */
+  --duration-base:180ms; /* @kind other */
+  --duration-slow:280ms; /* @kind other */
+  --duration-pulse:1600ms; /* @kind other */
+
+  --ease-out:cubic-bezier(.2,0,.2,1);/* @kind other */
+  --ease-in-out:cubic-bezier(.4,0,.2,1);/* @kind other */
+
+  /* shadcn transitions: colours and box-shadow only. Instruments don't bounce. */
+  --transition-control:color var(--duration-fast) var(--ease-out),background-color var(--duration-fast) var(--ease-out),border-color var(--duration-fast) var(--ease-out),box-shadow var(--duration-fast) var(--ease-out);/* @kind other */
+  --transition-surface:background-color var(--duration-base) var(--ease-out);/* @kind other */
+}
+@keyframes bh-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes bh-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+@keyframes bh-ping{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.6);opacity:0}}
+@keyframes bh-fade-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  [data-slot="log-caret"]{animation:bh-blink 1s steps(1) infinite}
+}
+@media (prefers-reduced-motion:reduce){:root{
+  --duration-instant:0ms; /* @kind other */
+  --duration-fast:0ms; /* @kind other */
+  --duration-base:0ms; /* @kind other */
+  --duration-slow:0ms; /* @kind other */
+}}
+
+/* tokens/base.css */
+*,*::before,*::after{box-sizing:border-box;border-color:var(--border)}
+body{margin:0;background:var(--background);color:var(--foreground);font:var(--type-body);-webkit-font-smoothing:antialiased;font-synthesis-weight:none;text-rendering:optimizeLegibility}
+a{color:var(--text-link);text-decoration:none;text-underline-offset:4px;transition:var(--transition-control)}
+a:hover{text-decoration:underline}
+a:active{opacity:.6}
+:focus-visible{outline:none;border-color:var(--ring);box-shadow:var(--focus-ring)}
+[data-slot="input"]::placeholder{color:color-mix(in oklab,var(--muted-foreground) 90%,var(--foreground));opacity:1}
+::selection{background:var(--selection);color:var(--selection-foreground)}
+code,kbd,samp,pre{font-family:var(--font-mono)}
+hr{border:0;border-top:var(--border-inset);margin:var(--spacing-6) 0}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--secondary);border:2px solid var(--background);border-radius:var(--radius-full)}
+::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+.bh-label{font:var(--type-label);letter-spacing:var(--tracking-label);text-transform:uppercase;color:var(--muted-foreground)}
+.bh-mono{font:var(--type-data)}
+.bh-tnum{font-variant-numeric:tabular-nums}

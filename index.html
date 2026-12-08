@@ -1,229 +1,47 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Guest Wi-Fi | GovWare 2025</title>
-  <style>
-    :root {
-      color-scheme: light dark;
-      --page: #edf0f4;
-      --panel: #fff;
-      --masthead: #f5edda;
-      --text: #121925;
-      --muted: #435461;
-      --line: #ced7e1;
-      --link: #174f83;
-      --primary: #ff6a34;
-      --primary-hover: #ee581f;
-      --on-primary: #0a0a0a;
-      --disabled: #e4e9ef;
-      --on-disabled: #4c5969;
-      --focus: #1260e6;
-      --selection: #dbeaff;
-      --error: #921e27;
-      --error-bg: #fef0f1;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --page: #0a0a0a;
-        --panel: #151e2c;
-        --text: #f4f7fb;
-        --muted: #b9c6d7;
-        --line: #39495d;
-        --link: #8ccaff;
-        --primary-hover: #ff8b60;
-        --disabled: #2a374a;
-        --on-disabled: #b3c1d1;
-        --focus: #6eb8ff;
-        --selection: #344f78;
-        --error: #ffc1c5;
-        --error-bg: #43252e;
-      }
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--page);
-      color: var(--text);
-      font: 1rem/1.5 system-ui, -apple-system, Segoe UI, sans-serif;
-      overflow-wrap: anywhere;
-    }
-
-    ::selection { color: var(--text); background: var(--selection); }
-
-    :focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 3px;
-    }
-
-    .banner-wrapper {
-      position: relative;
-      display: grid;
-      place-items: center;
-      block-size: clamp(56px, 7.75vw, 100px);
-      overflow: hidden;
-      background: var(--masthead);
-    }
-
-    .banner {
-      position: absolute;
-      inset: 0;
-      inline-size: 100%;
-      block-size: 100%;
-      object-fit: cover;
-    }
-
-    .masthead-logo {
-      position: relative;
-      display: block;
-      block-size: clamp(34px, 5.5vw, 72px);
-      inline-size: auto;
-      max-inline-size: calc(100% - 32px);
-      object-fit: contain;
-    }
-
-    .card {
-      inline-size: min(calc(100% - 24px), 35rem);
-      margin: clamp(12px, 3vw, 32px) auto;
-      padding: clamp(16px, 4vw, 28px);
-      border: 1px solid var(--line);
-      background: var(--panel);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(1.625rem, 4vw, 2rem);
-      line-height: 1.16;
-      letter-spacing: -0.025em;
-    }
-
-    .terms { margin-block: 8px 12px; }
-    .agreement-overview { margin: 0; color: var(--muted); }
-    .agreement-details { margin-block: 4px; }
-
-    .agreement-details summary {
-      min-block-size: 44px;
-      padding-block: 10px;
-      color: var(--link);
-      font-weight: 650;
-      cursor: pointer;
-    }
-
-    .agreement-details p { margin: 0 0 12px; }
-    .portal-message { margin: 0; white-space: pre-wrap; }
-
-    .policy-links {
-      display: flex;
-      flex-wrap: wrap;
-      column-gap: 16px;
-      row-gap: 4px;
-      font-size: 0.875rem;
-    }
-
-    a { color: var(--link); text-underline-offset: 0.2em; }
-
-    .footer {
-      display: grid;
-      gap: 8px;
-      border-block-start: 1px solid var(--line);
-      padding-block-start: 8px;
-    }
-
-    .check {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-block-size: 44px;
-      cursor: pointer;
-    }
-
-    .check input {
-      flex: none;
-      inline-size: 20px;
-      block-size: 20px;
-      margin: 0;
-      accent-color: var(--primary);
-    }
-
-    button {
-      min-block-size: 44px;
-      border: 0;
-      border-radius: 4px;
-      padding: 8px 16px;
-      background: var(--primary);
-      color: var(--on-primary);
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    @media (hover: hover) {
-      button:enabled:hover { background: var(--primary-hover); }
-    }
-
-    button:disabled {
-      background: var(--disabled);
-      color: var(--on-disabled);
-      cursor: not-allowed;
-    }
-
-    @media (forced-colors: active) {
-      button { border: 1px solid ButtonText; }
-      button:disabled { border-color: GrayText; }
-    }
-
-    .handoff {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.875rem;
-      text-align: center;
-    }
-
-    .accept-error {
-      margin: 0;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--error-bg);
-      color: var(--error);
-    }
-  </style>
+  <title>Network security notice | Black Hat</title>
+  <link rel="icon" href="/portal-assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/portal-assets/bhnoc.css" />
+  <link rel="stylesheet" href="/portal-assets/portal.css" />
 </head>
 <body>
-  <header class="banner-wrapper">
-    <img src="/imgs/GW25%20Splash%20Screen%20Background.png" alt="" class="banner" />
-    <!-- PORTAL_LOGO_START -->
-    <img src="/imgs/GW%20+%20SICW%20Logo%20Lock-up%20Full%20Colour.png" alt="GovWare 2025 Conference and Exhibition, part of Singapore International Cyber Week" class="masthead-logo" />
-    <!-- PORTAL_LOGO_END -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <!-- PORTAL_LOGO_START -->
+      <img src="/imgs/blackhat-logo-white.png" alt="Black Hat" class="masthead-logo" />
+      <!-- PORTAL_LOGO_END -->
+    </div>
   </header>
   <main class="card">
-    <h1>Guest Wi-Fi</h1>
-    <section class="terms" aria-label="Terms and Conditions">
+    <div class="portal-heading">
+      <div class="notice-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM12 8v4m0 4h.01" />
+        </svg>
+      </div>
+      <h1>Security notice</h1>
+    </div>
+    <section class="notice" aria-label="Activity and next steps">
       <!-- PORTAL_MESSAGE_START -->
-      <p class="agreement-overview">This open network uses Wi-Fi data for security operations and attendee education.</p>
-      <details class="agreement-details">
-        <summary>Read the full Wi-Fi agreement</summary>
-        <p><strong>IMPORTANT!</strong> The GovWare2025 wireless network available at Sands Expo and Convention Centre is an open 5 GHz network, provided in partnership with Cisco Systems. Cisco Systems and Endace will be using data from the MBS wireless network to provide Security Operation Services and attendee education for GovWare 2025. As with any public Wi-Fi, we recommend following standard best practices such as using a VPN connection, installing a personal firewall, keeping your operating system updated, turning off your wireless adapter when not in use, and disabling ad-hoc (peer-to-peer) capabilities on your device.</p>
-        <p>By connecting to the GovWare2025 wireless network, you are consenting all Terms &amp; Conditions and Code of Conduct of GovWare Conference &amp; Exhibition 2025 and our Data Protection and Privacy Notice.</p>
-      </details>
-      <div class="policy-links">
-        <a href="https://www.govware.sg/code-of-conduct">Terms and code of conduct</a>
-        <a href="https://www.govware.sg/data-protection-and-privacy-notice">Data protection and privacy notice</a>
+      <p>The Black Hat Network Operations Center (NOC) detected potentially harmful activity associated with this device.</p>
+      <div class="next-step">
+        <h2>Visit the Black Hat NOC</h2>
+        <p>Please come as soon as possible so we can review the activity with you. Ask event staff for directions if you need directions.</p>
       </div>
       <!-- PORTAL_MESSAGE_END -->
     </section>
 
-    <form class="footer" id="acceptForm">
+    <form class="accept-form" id="acceptForm">
       <label class="check">
         <input type="checkbox" id="acceptChk" />
-        <span>I have read and accept the Terms and Conditions.</span>
+        <span>I’ve read this notice.</span>
       </label>
-      <button id="acceptBtn" type="submit" aria-describedby="handoff" disabled>Accept and Continue</button>
-      <p class="handoff" id="handoff">Accepting opens a search page.</p>
-      <p id="acceptError" class="accept-error" role="alert" hidden>We couldn’t confirm your acceptance. Please try again.</p>
+      <button id="acceptBtn" type="submit" disabled>Acknowledge notice</button>
+      <p id="acceptError" class="accept-error" role="alert" hidden>We couldn’t record your acknowledgment. Please try again.</p>
     </form>
   </main>
 
@@ -233,13 +51,15 @@
       const btn = document.getElementById('acceptBtn');
       const form = document.getElementById('acceptForm');
       const errorMessage = document.getElementById('acceptError');
+      const buttonLabel = btn.textContent;
       const visitorIdPromise = loadVisitorId();
       let submitting = false;
 
       function sync() {
         chk.disabled = submitting;
         btn.disabled = submitting || !chk.checked;
-        btn.textContent = submitting ? 'Accepting…' : 'Accept and Continue';
+        btn.setAttribute('aria-busy', String(submitting));
+        btn.textContent = submitting ? 'Acknowledging…' : buttonLabel;
       }
 
       async function loadVisitorId() {
@@ -291,7 +111,7 @@
             keepalive: true,
             signal: controller.signal
           });
-          if (response.status !== 204) throw new Error('Acceptance failed');
+          if (response.status !== 204) throw new Error('Acknowledgment failed');
 
           window.location.assign(response.headers.get('Portal-Redirect') || 'https://duckduckgo.com/');
         } catch {

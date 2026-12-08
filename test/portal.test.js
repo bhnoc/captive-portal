@@ -63,34 +63,72 @@ function events(spy, event) {
     .filter((entry) => entry.event === event);
 }
 
-test('serves the default agreement when a custom message is absent', async (t) => {
+test('shows the Black Hat NOC notice and in-person instructions by default', async (t) => {
   t.mock.method(console, 'log', () => {});
   const origin = await listen(t, { PORTAL_MESSAGE: '  ' });
   const response = await fetch(`${origin}/portal`);
   assert.equal(response.status, 200);
   const page = await response.text();
-  assert.match(page, /Sands Expo and Convention Centre/);
-  assert.match(page, /alt="GovWare 2025 Conference and Exhibition/);
+  assert.match(page, /<title>Network security notice \| Black Hat<\/title>/);
+  assert.match(page, /potentially harmful activity associated with this device/);
+  assert.match(page, /<h2>Visit the Black Hat NOC<\/h2>/);
+  assert.match(page, /Please come as soon as possible so we can review the activity with you\. Ask event staff for directions if you need directions\./);
+  assert.match(page, /Acknowledge notice<\/button>/);
+  assert.doesNotMatch(page, /guest wi-fi|wi-fi agreement|terms and conditions|<details/i);
+  assert.doesNotMatch(page, /id="handoff"|records your IP address|opens a search page/i);
+  assert.match(page, /src="\/imgs\/blackhat-logo-white\.png" alt="Black Hat"/);
+  const logo = await fetch(`${origin}/imgs/blackhat-logo-white.png`);
+  assert.equal(logo.status, 200);
+  assert.equal(logo.headers.get('content-type'), 'image/png');
+  await logo.arrayBuffer();
 });
 
-test('renders a custom agreement as plain text with line breaks', async (t) => {
+test('serves the BHNOC theme and its fonts before acknowledgment', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const origin = await listen(t);
+  const page = await (await fetch(`${origin}/portal`)).text();
+  assert.match(page, /<html lang="en" class="dark">/);
+  assert.match(page, /href="\/portal-assets\/bhnoc\.css"/);
+  assert.match(page, /href="\/portal-assets\/portal\.css"/);
+
+  const theme = await fetch(`${origin}/portal-assets/bhnoc.css`);
+  assert.equal(theme.status, 200);
+  assert.match(theme.headers.get('content-type'), /^text\/css/);
+  const css = await theme.text();
+  assert.doesNotMatch(css, /@import|url\(["']?(?:https?:)?\/\//i);
+  const fontPaths = [...css.matchAll(/url\("(fonts\/[^"\n]+\.woff2)"\)/g)];
+  assert.ok(fontPaths.length > 0);
+  await Promise.all(fontPaths.map(async ([, asset]) => {
+    const font = await fetch(`${origin}/portal-assets/${asset}`);
+    assert.equal(font.status, 200);
+    assert.equal(font.headers.get('content-type'), 'font/woff2');
+    assert.equal(Buffer.from(await font.arrayBuffer()).toString('ascii', 0, 4), 'wOF2');
+  }));
+
+  const styles = await fetch(`${origin}/portal-assets/portal.css`);
+  assert.equal(styles.status, 200);
+  assert.match(styles.headers.get('content-type'), /^text\/css/);
+  await styles.text();
+});
+
+test('renders a custom notice as plain text with line breaks', async (t) => {
   t.mock.method(console, 'log', () => {});
   const origin = await listen(t, {
-    PORTAL_MESSAGE: 'Network access for <guests> & volunteers.\nReview $& in the event guide.'
+    PORTAL_MESSAGE: 'Notice for <attendees> & volunteers.\nReview $& with event staff.'
   });
   const response = await fetch(`${origin}/portal`);
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   const page = await response.text();
-  assert.ok(page.includes('Network access for &lt;guests&gt; &amp; volunteers.\nReview $&amp; in the event guide.'));
-  assert.doesNotMatch(page, /Sands Expo and Convention Centre/);
+  assert.ok(page.includes('Notice for &lt;attendees&gt; &amp; volunteers.\nReview $&amp; with event staff.'));
+  assert.doesNotMatch(page, /Visit the Black Hat NOC/);
 });
 
-test('startup reads the agreement and logo from .env and gives the process environment precedence', { timeout: 5000 }, async (t) => {
+test('startup reads the notice and logo from .env and gives the process environment precedence', { timeout: 5000 }, async (t) => {
   const directory = await mkdtemp(join(tmpdir(), 'captive-portal-'));
   t.after(() => rm(directory, { recursive: true, force: true }));
   await writeFile(join(directory, '.env'), [
-    'PORTAL_MESSAGE="Welcome to guest Wi-Fi.\nFollow the venue policy."',
+    'PORTAL_MESSAGE="We need to review network activity.\nPlease visit the NOC."',
     'PORTAL_LOGO="GovWare 2025 Mobile Logo.png"',
     `PORTAL_LOGO_ALT='Venue "Guest" & Visitor'`,
     'PORTAL_REDIRECT=google',
@@ -123,9 +161,9 @@ test('startup reads the agreement and logo from .env and gives the process envir
   assert.equal(response.status, 200);
   const page = await response.text();
   const logoUrl = '/imgs/GovWare%202025%20Mobile%20Logo.png';
-  assert.match(page, /Welcome to guest Wi-Fi\.\nFollow the venue policy\./);
+  assert.match(page, /We need to review network activity\.\nPlease visit the NOC\./);
   assert.ok(page.includes(`src="${logoUrl}" alt="Venue &quot;Guest&quot; &amp; Visitor"`));
-  assert.match(page, /<title>Guest Wi-Fi<\/title>/);
+  assert.match(page, /<title>Network security notice<\/title>/);
   const logo = await fetch(origin + logoUrl);
   assert.equal(logo.status, 200);
   assert.equal(logo.headers.get('content-type'), 'image/png');
@@ -298,6 +336,56 @@ test('CAPPORT and legacy probes use the configured HTTPS portal origin', async (
 
   assert.equal((await accept(origin)).status, 204);
   assert.equal((await fetch(`${origin}/generate_204`, { redirect: 'manual' })).status, 204);
+});
+
+test('redirects current Windows and NetworkManager probes and returns their expected success responses', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  const origin = await listen(t, { PORTAL_ORIGIN: 'https://portal.example.org' });
+  const windowsProbes = [
+    ['www.msftconnecttest.com', '/connecttest.txt', 'Microsoft Connect Test'],
+    ['ipv6.msftconnecttest.com', '/connecttest.txt', 'Microsoft Connect Test'],
+    ['www.msftncsi.com', '/ncsi.txt', 'Microsoft NCSI']
+  ];
+  const networkManagerProbes = [
+    ['connectivity-check.ubuntu.com', '/'],
+    ['network-test.debian.org', '/nm'],
+    ['fedoraproject.org', '/static/hotspot.txt'],
+    ['ping.archlinux.org', '/nm-check.txt']
+  ];
+  // Fetch can substitute its own Host header, which would hide Ubuntu's root-path probe.
+  const probe = (host, path) => new Promise((resolve, reject) => {
+    const client = request(origin + path, { headers: { Host: host } }, (response) => {
+      let body = '';
+      response.setEncoding('utf8').on('data', (chunk) => { body += chunk; });
+      response.on('end', () => resolve({ status: response.statusCode, headers: response.headers, body }));
+      response.on('error', reject);
+    });
+    client.on('error', reject);
+    client.end();
+  });
+
+  for (const [host, path] of [...windowsProbes, ...networkManagerProbes]) {
+    const response = await probe(host, path);
+    assert.equal(response.status, 302, host + path);
+    assert.equal(response.headers.location, 'https://portal.example.org/portal');
+  }
+
+  assert.equal((await accept(origin)).status, 204);
+  for (const [host, path, body] of windowsProbes) {
+    const response = await probe(host, path);
+    assert.equal(response.status, 200, host + path);
+    assert.match(response.headers['content-type'], /^text\/plain/);
+    assert.equal(response.body, body);
+  }
+  for (const [host, path] of networkManagerProbes) {
+    const response = await probe(host, path);
+    assert.equal(response.status, 204, host + path);
+    assert.equal(response.headers['x-networkmanager-status'], 'online');
+  }
+
+  const portalRoot = await probe('portal.example.org', '/');
+  assert.equal(portalRoot.status, 302);
+  assert.equal(portalRoot.headers.location, '/portal');
 });
 
 test('uses the socket address by default', () => {

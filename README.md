@@ -1,34 +1,32 @@
 # Captive Portal (DHCP Option 114 + RFC 8910 & 8908)
 
-A sign-in-free guest Wi-Fi agreement page. Once the server records acceptance, the browser opens DuckDuckGo or Google. The server also reports captive status to clients using the Captive Portal API or supported connectivity probes.
+A Black Hat NOC security notice for attendees whose device is associated with potentially harmful network activity. The notice asks them to visit the NOC in person so the team can review the activity with them. The theme, fonts, and logo load from the portal itself. Once the server records acknowledgment, the browser opens DuckDuckGo or Google. The server reports captive status through the Captive Portal API and supported connectivity probes.
 
 ## Files
-- `index.html` — Agreement page with expandable terms, visible policy links, and a single acceptance checkbox.
+- `index.html` — Security notice with instructions for visiting the NOC and an acknowledgment form.
+- `portal-assets/` — BHNOC dark theme, portal styles, and local web fonts.
 - `index.js` — Node.js/Express HTTP server:
   - Serves Captive Portal API at `/.well-known/captive-portal`.
   - Serves UI at `/portal`.
-  - Records acceptance at `POST /accept`.
+  - Records the acknowledgment at `POST /accept`.
 
 ## Quick Start
-1. Requirements: Node.js 18+
-2. Install dependencies:
-   ```bash
-   npm ci
-   ```
-3. Start the server under PM2:
-   ```bash
-   npm start
-   ```
-4. Portal UI:
-   ```
-   http://<server>:8000/portal
-   ```
-5. Local Captive Portal API:
-   ```
-   http://<server>:8000/.well-known/captive-portal
-   ```
 
-Use a hostname or IP reachable by clients in place of `<server>`. For guest Wi-Fi deployment, see the [HTTPS and proxy setup](docs/deployment.md).
+Install Node.js 18 or newer, then run these commands on the portal host:
+
+```bash
+git clone https://github.com/bhnoc/captive-portal.git
+cd captive-portal
+npm ci
+cp .env.example .env
+npm start
+```
+
+The checkout includes the Black Hat logo, theme, and fonts. `npm ci` installs the local PM2 dependency. Open `http://127.0.0.1:8000/portal` from the portal host to confirm the security notice. The Captive Portal API is at `http://127.0.0.1:8000/.well-known/captive-portal`.
+
+For an event deployment, set `PORTAL_ORIGIN` to your HTTPS portal origin and `TRUSTED_PROXIES` if requests come through a trusted reverse proxy. Make the portal and its local assets reachable by the clients directed to the notice. Use the [deployment guide](docs/deployment.md#https-and-proxies) and the [connectivity probe domain list](docs/deployment.md#connectivity-probes).
+
+To upgrade an existing checkout on `main`, run `git pull --ff-only origin main`, `npm ci`, and `npm restart`. Keep your existing `.env`. If an older `PORTAL_MESSAGE` still contains guest Wi-Fi terms, clear it to use the default security notice or replace it with your event-specific notice.
 
 ## Configuration
 
@@ -37,14 +35,14 @@ Use a hostname or IP reachable by clients in place of `<server>`. For guest Wi-F
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `PORT` | `8000` | Express listener port. |
-| `PORTAL_REDIRECT` | `duckduckgo` | Landing page after acceptance. Set `PORTAL_REDIRECT=google` for Google. |
-| `PORTAL_MESSAGE` | Default agreement and policy links | Plain text for the agreement section, with support for line breaks. |
-| `PORTAL_LOGO` | Bundled GovWare logo | Image filename in `imgs/` for the top logo. |
+| `PORTAL_REDIRECT` | `duckduckgo` | Landing page after acknowledgment. Set `PORTAL_REDIRECT=google` for Google. |
+| `PORTAL_MESSAGE` | Black Hat NOC security notice | Plain text that replaces the notice body and preserves line breaks. |
+| `PORTAL_LOGO` | Bundled white Black Hat logo | Image filename in `imgs/` for the dark masthead. |
 | `PORTAL_LOGO_ALT` | Empty | Optional accessible description of the custom logo. |
 | `PORTAL_ORIGIN` | Local HTTP URL derived from the request | Public HTTPS origin, such as `https://portal.example.org`. Set this for DHCP Option 114 and for probes forwarded to the portal. |
 | `TRUSTED_PROXIES` | Empty | Comma-separated IP addresses or CIDR ranges for the proxies that provide client addresses. With the default, Express uses the socket address. |
 | `PORTAL_LOG_DIR` | `logs` | Directory for PM2’s combined `portal.log`. Relative paths start at the project root. |
-| `MONGO_URI` | Empty | MongoDB connection URI. Set it to enable MongoDB acceptance logging. |
+| `MONGO_URI` | Empty | MongoDB connection URI. Set it to record acknowledgments in MongoDB. |
 | `MONGO_DB` | `captive` | MongoDB database name. |
 | `MONGO_COLLECTION` | `portal_requests` | MongoDB collection name. |
 
@@ -60,11 +58,11 @@ PM2 writes the portal’s stdout and stderr to `logs/portal.log` by default. The
     "user-portal-url": "http://<server>:8000/portal"
   }
   ```
-- The page sends `POST /accept` with an optional `visitorId`. Express records the acceptance and returns `204` with the `Portal-Redirect` header. The page follows that URL after success and offers a retry after a failed submission.
+- The page sends `POST /accept` with an optional `visitorId`. Express records the acknowledgment and returns `204` with the `Portal-Redirect` header. The page follows that URL after success and offers a retry after a failed submission.
 - Captive status is tracked in memory by client IP. Retained acceptance events can be queried by IP and correlated with the optional fingerprint. See [acceptance records](docs/deployment.md#acceptance-records).
 
 ## Configure DHCP Option 114
-Set DHCP Option 114 to the public HTTPS Captive Portal API URI.
+Set DHCP Option 114 to the public HTTPS Captive Portal API URI where clients are intended to use the notice.
 
 ```
 https://portal.example.org/.well-known/captive-portal
@@ -113,7 +111,7 @@ Run `npm test` on Node.js 20 or newer. The suite opens loopback HTTP servers and
   ```
   Should show `"captive": true`.
 
-- Open the portal UI, check the box, click Accept:
+- Open the portal UI, check the box, and select **Acknowledge notice**:
   ```
   http://<server>:8000/portal
   ```
@@ -127,7 +125,7 @@ Run `npm test` on Node.js 20 or newer. The suite opens loopback HTTP servers and
 ## Production Considerations
 - Configure the public HTTPS origin and trusted proxies for your network.
 - Retain `portal.log` or enable MongoDB for acceptance history used by automation.
-- Verify that a guest device can reach the terms page and the selected search engine from the guest Wi-Fi.
+- Verify that a client directed to the portal can see the security notice and reach the configured search page after acknowledgment.
 
 ## Troubleshooting
 - If clients still appear captive:
@@ -136,60 +134,4 @@ Run `npm test` on Node.js 20 or newer. The suite opens loopback HTTP servers and
   - Ensure clients and server see distinct client IPs (NAT may cause sharing).
 - If the server restarts, acceptance state is lost (in-memory). Consider persistence.
 
-### Apple (iOS/macOS) Detection Issues
-Apple devices require **specific responses** to properly detect captive portals:
-
-**Apple's Captive Portal Detection:**
-1. **Domain**: Apple devices probe `captive.apple.com` and other Apple domains
-2. **Endpoint**: `/hotspot-detect.html`
-3. **Expected Response**:
-   - **Not Captive** (after acceptance): HTTP 200 with exact HTML: `<HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>`
-   - **Captive** (before acceptance): HTTP 302 redirect to portal
-
-**This server now correctly handles Apple detection** with a dedicated `/hotspot-detect.html` endpoint.
-
-**Testing Apple Detection:**
-```bash
-# Test Apple captive portal endpoint (before acceptance)
-curl -v http://your-portal-ip:8000/hotspot-detect.html
-# Should return: 302 redirect to /portal
-
-# After acceptance, should return:
-# HTTP 200 with: <HTML><HEAD><TITLE>Success</TITLE></HEAD><BODY>Success</BODY></HTML>
-```
-
-**Critical Requirements:**
-- **DNS Interception**: Must redirect `captive.apple.com` to your portal server
-- **HTTP Port 80**: Apple probes on port 80, so either run on port 80 or use port forwarding/NAT
-- **No HTTPS Required**: Apple uses HTTP (not HTTPS) for initial detection
-
-### Linux-Specific Issues
-Linux systems (NetworkManager, systemd-networkd) may not detect your captive portal without proper network configuration:
-
-**Requirements for Linux Detection:**
-1. **DNS Interception**: Your network must intercept DNS queries and redirect them to your captive portal server. Without this, Linux will successfully resolve external domains (e.g., `connectivity-check.ubuntu.com`) and never hit your portal.
-
-2. **HTTP Interception**: Your network firewall/router must intercept all HTTP traffic on port 80 and redirect it to your captive portal server.
-
-3. **Connectivity Check Endpoints**: This server now includes handlers for Linux connectivity check paths:
-   - `/connectivity-check`
-   - `/connectivity-check.html`
-   - `/check_network_status.txt`
-   - `/static/hotspot.txt`
-
-**Testing Linux Detection:**
-```bash
-# Test connectivity check endpoint
-curl -v http://your-portal-ip:8000/connectivity-check
-
-# Should return 302 redirect to portal (before acceptance)
-# Should return 204 No Content (after acceptance)
-```
-
-**Common Linux NetworkManager URLs:**
-- Ubuntu/Debian: `http://connectivity-check.ubuntu.com`
-- Fedora/RHEL: `http://fedoraproject.org/static/hotspot.txt`
-- Arch Linux: `http://www.archlinux.org/check_network_status.txt`
-
-**Network Configuration Required:**
-Without DNS/HTTP interception at the network level, Linux and Apple clients will bypass your captive portal entirely. This requires configuration on your DHCP server, router, or firewall (e.g., dnsmasq, iptables, etc.).
+For legacy captive portal detection, use the [connectivity probe domain, path, and response table](docs/deployment.md#connectivity-probes). It includes operator checks for forwarded probes and separates platform defaults from older fallbacks.
