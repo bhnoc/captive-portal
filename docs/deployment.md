@@ -6,6 +6,8 @@ The portal displays a security notice and asks the attendee to visit the NOC. Th
 
 Run Express behind an HTTPS reverse proxy for your portal hostname. Set `PORTAL_ORIGIN` to that HTTPS origin and advertise its `/.well-known/captive-portal` path through DHCP Option 114. The API and legacy probe redirects use this origin. The Express listener serves HTTP behind the proxy. [RFC 8908](https://www.rfc-editor.org/rfc/rfc8908.html#section-4)
 
+For a private portal using Caddy, the [Cloudflare DNS-01 runbook](caddy-cloudflare-dns01.md) covers both automatic issuance with Caddy and [manual issuance with Certbot](caddy-cloudflare-dns01.md#manual-issuance-with-certbot).
+
 Set `TRUSTED_PROXIES` to the actual IP addresses or CIDRs of the proxies that supply `X-Forwarded-For`. Have the edge proxy establish the forwarded chain from the connection. Express uses the socket address by default. [Express proxy guidance](https://expressjs.com/en/guide/behind-proxies/)
 
 These `.env` settings select Google and use a proxy on the same host as Express.
